@@ -1,13 +1,53 @@
+@import "modules";
+
 .header {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 1rem 2rem;
-  background-color: #1b1024;
-  color: #f5f0ff;
+    width: 100%;
+    box-sizing: border-box;
+    color: #f5f0ff;
+    padding: 1rem 2rem;
+    position: relative;
+    @include flex(row, space-between, center);
+
+    .volume_status {
+        cursor: pointer;
+        height: 2em;
+        width: auto;
+    }
+
+    .health-container {
+        position: relative;
+        @include column();
+
+        .health-label {
+            color: red;
+            font-size: 1.25em;
+        }
+
+        .health-bar {
+            img {
+                height: 4em;
+            }
+        }
+
+        &:after {
+            content: "";
+            width: 2em;
+            border-top: 1px solid red;
+            @include pos_tl(absolute, 0.75em, 0);
+        }
+        &:before {
+            content: "";
+            width: 2em;
+            border-top: 1px solid red;
+            @include pos_tr(absolute, 0.75em, 0);
+        }
+    }
 }
 
 .header__title {
-  margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    @include pos_tl(absolute, 50%, 50%);
+    @include transform(translate(-50%, -50%));
 }
