@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="256" height="384" shape-rendering="crispEdges">
+  <title>Card back - black on white</title>
+  <defs>
+    <pattern id="lattice" patternUnits="userSpaceOnUse" x="3" y="3" width="6" height="10">
+      <rect x="0" y="0" width="6" height="10" fill="#ffffff"/>
+      <g fill="#000000">
+        <rect x="2" y="0" width="1" height="1"/>
+        <rect x="1" y="1" width="3" height="1"/>
+        <rect x="0" y="2" width="5" height="1"/>
+        <rect x="1" y="3" width="3" height="1"/>
+        <rect x="2" y="4" width="1" height="1"/>
+        <rect x="5" y="5" width="1" height="1"/>
+        <rect x="4" y="6" width="3" height="1"/>
+        <rect x="3" y="7" width="5" height="1"/>
+        <rect x="4" y="8" width="3" height="1"/>
+        <rect x="5" y="9" width="1" height="1"/>
+        <rect x="-1" y="5" width="1" height="1"/>
+        <rect x="-2" y="6" width="3" height="1"/>
+        <rect x="-3" y="7" width="5" height="1"/>
+        <rect x="-2" y="8" width="3" height="1"/>
+        <rect x="-1" y="9" width="1" height="1"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="32" height="48" fill="#000000"/>
+  <rect x="1" y="1" width="30" height="46" fill="#ffffff"/>
+  <rect x="2" y="2" width="28" height="44" fill="#000000"/>
+  <rect x="3" y="3" width="26" height="42" fill="url(#lattice)"/>
+</svg>
