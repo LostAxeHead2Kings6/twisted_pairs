@@ -9,3 +9,45 @@ body {
     font-family: system-ui, sans-serif;
     background: black;
 }
+
+.game-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    animation: game-overlay-fade-in 1s ease forwards;
+    z-index: 1000;
+}
+
+.game-overlay--lost {
+    background-color: #b91c1c;
+}
+
+.game-overlay--won {
+    background-color: #ffffff;
+}
+
+.game-overlay__message {
+    font-size: 4rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+}
+
+.game-overlay--lost .game-overlay__message {
+    color: #ffffff;
+}
+
+.game-overlay--won .game-overlay__message {
+    color: #111111;
+}
+
+@keyframes game-overlay-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

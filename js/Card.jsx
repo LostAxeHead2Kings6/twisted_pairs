@@ -1,8 +1,11 @@
 import '../css/Card.css'
 
-function Card({ icon, faceUp = true }) {
+function Card({ icon, faceUp, matched, onClick }) {
   return (
-    <div className={`card${faceUp ? ' card--face-up' : ''}`}>
+    <div
+      className={`card${faceUp ? ' card--face-up' : ''}${matched ? ' card--matched' : ''}`}
+      onClick={onClick}
+    >
       <div className="card__inner">
         <div className="card__face card__face--front">
           <img src={`/img/cards/icon-${icon}.svg`} alt={icon} />
