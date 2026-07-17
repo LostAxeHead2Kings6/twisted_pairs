@@ -1,0 +1,10 @@
+.card-table {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  background-color: #241533;
+}
