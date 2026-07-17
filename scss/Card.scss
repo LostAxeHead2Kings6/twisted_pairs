@@ -1,7 +1,14 @@
 .card {
     aspect-ratio: 2 / 3;
     perspective: 1000px;
+    padding: 0.4em;
     cursor: pointer;
+    border: 3px solid transparent;
+    border-radius: 0.2em;
+
+    &:hover {
+        border-color: red;
+    }
 }
 
 .card__inner {

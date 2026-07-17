@@ -15,7 +15,7 @@ const ICONS = [
     "torch",
     "wolf",
 ];
-const STARTING_HEALTH = 3;
+const STARTING_HEALTH = 4;
 const MISMATCH_DELAY = 600;
 const SHAKE_DURATION = 400;
 
@@ -35,14 +35,43 @@ function createDeck() {
     }));
 }
 
+function playSound(ref) {
+    const audio = ref.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+}
+
+function playSoundThen(ref, onEnded) {
+    const audio = ref.current;
+    if (!audio) {
+        onEnded();
+        return;
+    }
+    const handleEnded = () => {
+        audio.removeEventListener("ended", handleEnded);
+        onEnded();
+    };
+    audio.addEventListener("ended", handleEnded);
+    audio.currentTime = 0;
+    audio.play().catch(() => {
+        audio.removeEventListener("ended", handleEnded);
+        onEnded();
+    });
+}
+
 function App() {
     const [deck, setDeck] = useState(createDeck);
     const [selected, setSelected] = useState([]);
     const [locked, setLocked] = useState(false);
     const [health, setHealth] = useState(STARTING_HEALTH);
-    const [musicOn, setMusicOn] = useState(true);
+    const [musicOn, setMusicOn] = useState(false);
     const [shake, setShake] = useState(false);
     const audioRef = useRef(null);
+    const selectAudioRef = useRef(null);
+    const correctAudioRef = useRef(null);
+    const wrongAudioRef = useRef(null);
+    const gameOverAudioRef = useRef(null);
 
     const gameStatus =
         health <= 0
@@ -60,6 +89,12 @@ function App() {
             audio.pause();
         }
     }, [musicOn]);
+
+    useEffect(() => {
+        if (gameStatus !== "lost") return;
+        setMusicOn(false);
+        playSound(gameOverAudioRef);
+    }, [gameStatus]);
 
     useEffect(() => {
         function resumeOnFirstInteraction() {
@@ -89,12 +124,19 @@ function App() {
         const nextSelected = [...selected, index];
         setSelected(nextSelected);
 
-        if (nextSelected.length < 2) return;
+        if (nextSelected.length < 2) {
+            playSound(selectAudioRef);
+            return;
+        }
 
         const [firstIndex, secondIndex] = nextSelected;
         const isMatch = deck[firstIndex].icon === deck[secondIndex].icon;
 
         setLocked(true);
+
+        playSoundThen(selectAudioRef, () => {
+            playSound(isMatch ? correctAudioRef : wrongAudioRef);
+        });
 
         if (isMatch) {
             setDeck((prevDeck) =>
@@ -123,12 +165,12 @@ function App() {
         setLocked(false);
         setHealth(STARTING_HEALTH);
         setShake(false);
-        setMusicOn(true);
+        setMusicOn(false);
 
-        const audio = audioRef.current;
-        if (audio) {
-            audio.currentTime = 0;
-            audio.play().catch(() => {});
+        const gameOverAudio = gameOverAudioRef.current;
+        if (gameOverAudio) {
+            gameOverAudio.pause();
+            gameOverAudio.currentTime = 0;
         }
     }
 
@@ -140,7 +182,11 @@ function App() {
 
     return (
         <div className="app">
-            <audio ref={audioRef} src="/sounds/underground.mp3" loop />
+            <audio ref={audioRef} src="/sounds/quiet_dungeon.mp3" loop />
+            <audio ref={selectAudioRef} src="/sounds/loud_select.m4a" />
+            <audio ref={correctAudioRef} src="/sounds/loud_correct.m4a" />
+            <audio ref={wrongAudioRef} src="/sounds/loud_wrong.m4a" />
+            <audio ref={gameOverAudioRef} src="/sounds/game_over.m4a" />
             <div className={`app__game${shake ? " app__game--shake" : ""}`}>
                 <Header
                     health={health}

@@ -28,7 +28,7 @@ function makeHealthDeck(healthCount) {
     }
 
     if (healthCount < 3) {
-        for (let x = healthCount; x < 3; x++) {
+        for (let x = healthCount; x < 4; x++) {
             deck.push(false);
         }
     }
