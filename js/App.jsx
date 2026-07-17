@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "./Header.jsx";
 import CardTable from "./CardTable.jsx";
+import RetryButton from "./RetryButton.jsx";
 import "../css/App.css";
 
 const ICONS = [
@@ -16,6 +17,7 @@ const ICONS = [
 ];
 const STARTING_HEALTH = 3;
 const MISMATCH_DELAY = 600;
+const SHAKE_DURATION = 400;
 
 function shuffle(array) {
     const result = [...array];
@@ -38,6 +40,9 @@ function App() {
     const [selected, setSelected] = useState([]);
     const [locked, setLocked] = useState(false);
     const [health, setHealth] = useState(STARTING_HEALTH);
+    const [musicOn, setMusicOn] = useState(true);
+    const [shake, setShake] = useState(false);
+    const audioRef = useRef(null);
 
     const gameStatus =
         health <= 0
@@ -45,6 +50,37 @@ function App() {
             : deck.every((card) => card.matched)
               ? "won"
               : "playing";
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (musicOn) {
+            audio.play().catch(() => {});
+        } else {
+            audio.pause();
+        }
+    }, [musicOn]);
+
+    useEffect(() => {
+        function resumeOnFirstInteraction() {
+            const audio = audioRef.current;
+            if (audio && musicOn && audio.paused) {
+                audio.play().catch(() => {});
+            }
+        }
+        document.addEventListener("pointerdown", resumeOnFirstInteraction, {
+            once: true,
+        });
+        return () =>
+            document.removeEventListener(
+                "pointerdown",
+                resumeOnFirstInteraction,
+            );
+    }, [musicOn]);
+
+    function handleToggleMusic() {
+        setMusicOn((prevMusicOn) => !prevMusicOn);
+    }
 
     function handleCardClick(index) {
         if (locked || gameStatus !== "playing") return;
@@ -75,7 +111,24 @@ function App() {
                 setSelected([]);
                 setHealth((prevHealth) => prevHealth - 1);
                 setLocked(false);
+                setShake(true);
+                setTimeout(() => setShake(false), SHAKE_DURATION);
             }, MISMATCH_DELAY);
+        }
+    }
+
+    function handleRetry() {
+        setDeck(createDeck());
+        setSelected([]);
+        setLocked(false);
+        setHealth(STARTING_HEALTH);
+        setShake(false);
+        setMusicOn(true);
+
+        const audio = audioRef.current;
+        if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
         }
     }
 
@@ -87,13 +140,23 @@ function App() {
 
     return (
         <div className="app">
-            <Header health={health} />
-            <CardTable cards={cards} onCardClick={handleCardClick} />
+            <audio ref={audioRef} src="/sounds/underground.mp3" loop />
+            <div className={`app__game${shake ? " app__game--shake" : ""}`}>
+                <Header
+                    health={health}
+                    musicOn={musicOn}
+                    onToggleMusic={handleToggleMusic}
+                />
+                <CardTable cards={cards} onCardClick={handleCardClick} />
+            </div>
             {gameStatus !== "playing" && (
                 <div className={`game-overlay game-overlay--${gameStatus}`}>
-                    <span className="game-overlay__message">
-                        {gameStatus === "lost" ? "GAME OVER" : "YOU WIN"}
-                    </span>
+                    <div className="game-overlay__content">
+                        <span className="game-overlay__message">
+                            {gameStatus === "lost" ? "GAME OVER" : "YOU WIN"}
+                        </span>
+                        <RetryButton onClick={handleRetry} />
+                    </div>
                 </div>
             )}
         </div>
